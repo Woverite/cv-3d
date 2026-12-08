@@ -71,7 +71,7 @@ export async function start(content, { nav = null, music = null, achievements = 
 
   // ---------- 渲染器 ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
@@ -81,7 +81,7 @@ export async function start(content, { nav = null, music = null, achievements = 
   // 顺路做白平衡和景深（js/grade.js），再交给后面的辉光、调色
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(dpr);
-  const lens = new CameraPass({ renderer, scene, camera, samples: Math.min(4, renderer.capabilities.maxSamples) });
+  const lens = new CameraPass({ renderer, scene, camera, samples: Math.min(2, renderer.capabilities.maxSamples) });
   composer.addPass(lens);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.5, 0.9);
   composer.addPass(bloom);

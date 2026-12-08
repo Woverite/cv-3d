@@ -31,11 +31,11 @@ const BASE = {
 
 export const LOOKS = {
   cinema: {
-    label: '电影感', toneExposure: 1.05, wb: V3(1.02, 1.0, 0.97), dof: 4,
+    label: '电影感', toneExposure: 1.05, wb: V3(1.02, 1.0, 0.97), dof: 0,
     contrast: 1.06, curve: 0.28, saturation: 1.02, gain: V3(1.03, 1.0, 0.94),
     shadows: V3(-0.015, 0.006, 0.025), highlights: V3(0.035, 0.012, -0.02), fade: V3(0.018, 0.016, 0.022),
-    vignette: 0.4, falloff: 0.4, grain: 0.045, soft: 0.25, aberration: 0.7,
-    bloom: [0.8, 0.65, 0.78], halation: V3(1.0, 0.62, 0.42), streak: V3(0.1, 0.12, 0.16), streakThreshold: 4,
+    vignette: 0.4, falloff: 0.4, grain: 0.035, soft: 0, aberration: 0,
+    bloom: [0.65, 0.55, 0.82], halation: V3(1.0, 0.62, 0.42), streak: V3(0, 0, 0), streakThreshold: 4,
   },
   real: {
     label: '真实相机', tone: 'agx', toneExposure: 1.45, wb: V3(0.95, 1.0, 1.07), dof: 2.2,
