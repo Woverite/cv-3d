@@ -740,20 +740,20 @@ main h1, main h2 { font-family: var(--display); letter-spacing: 0.04em; }
   .tvsub-dots button { width: 30px; height: 32px; background-size: 22px 4px; }
 }
 .zoom-controls {
-  position: fixed; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 6;
-  display: flex; gap: 6px; pointer-events: auto;
+  position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 6;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
 }
 .zoom-controls button {
-  width: 38px; height: 38px; border-radius: 999px;
-  border: 1px solid rgba(239, 230, 214, 0.24);
-  background: rgba(11, 10, 9, 0.72); color: #efe6d6;
+  width: 40px; height: 40px; border-radius: 999px;
+  border: 1px solid rgba(239, 230, 214, 0.28);
+  background: rgba(11, 10, 9, 0.76); color: #efe6d6;
   font: 600 18px/1 var(--sans); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
   transition: background-color 0.15s, border-color 0.15s;
 }
 .zoom-controls button:hover, .zoom-controls button:active {
-  background: rgba(239, 230, 214, 0.18); border-color: rgba(239, 230, 214, 0.5);
+  background: rgba(239, 230, 214, 0.22); border-color: rgba(239, 230, 214, 0.55);
 }
 
 @media (max-width: 720px) {
@@ -788,11 +788,13 @@ main h1, main h2 { font-family: var(--display); letter-spacing: 0.04em; }
   /* Botão voltar e vitrola abaixo do menu mobile */
   .back { top: calc(max(12px, env(safe-area-inset-top)) + 92px); left: 14px; min-height: 38px; padding: 8px 14px; }
   .music-player { top: calc(max(12px, env(safe-area-inset-top)) + 92px); }
-  /* Barra inferior compacta e elevada para não colidir com o botão ← Portfólio do Framer */
+  /* Barra inferior compacta e bem acima do botão ← Portfólio e da barra do navegador mobile */
   :root.js .help {
-    width: calc(100% - 28px); bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px));
-    white-space: normal; text-align: center; font-size: 12.5px; line-height: 1.5;
+    width: calc(100% - 28px); bottom: max(68px, calc(env(safe-area-inset-bottom) + 64px));
+    white-space: normal; text-align: center; font-size: 12px; line-height: 1.45;
   }
+  .zoom-controls { right: 10px; }
+  .zoom-controls button { width: 38px; height: 38px; font-size: 17px; }
 }
 
 /* 答录机放留言的字幕（js/answering.js）：底子和电视字幕一样，上面一行是答录机报的第几条、什么时候，下面一行是谁说的 */
