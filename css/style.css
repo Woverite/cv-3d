@@ -740,20 +740,21 @@ main h1, main h2 { font-family: var(--display); letter-spacing: 0.04em; }
   .tvsub-dots button { width: 30px; height: 32px; background-size: 22px 4px; }
 }
 .zoom-controls {
-  position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 6;
+  position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 20;
   display: flex; flex-direction: column; gap: 8px; pointer-events: auto;
 }
 .zoom-controls button {
-  width: 40px; height: 40px; border-radius: 999px;
-  border: 1px solid rgba(239, 230, 214, 0.28);
-  background: rgba(11, 10, 9, 0.76); color: #efe6d6;
+  width: 40px; height: 40px; border-radius: 50%; padding: 0;
+  border: 1px solid rgba(239, 230, 214, 0.32);
+  background: rgba(14, 13, 12, 0.86); color: #efe6d6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   font: 600 18px/1 var(--sans); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
-  backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.15s, border-color 0.15s;
 }
 .zoom-controls button:hover, .zoom-controls button:active {
-  background: rgba(239, 230, 214, 0.22); border-color: rgba(239, 230, 214, 0.55);
+  background: rgba(239, 230, 214, 0.22); border-color: rgba(239, 230, 214, 0.65);
 }
 
 @media (max-width: 720px) {

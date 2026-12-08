@@ -98,7 +98,7 @@ const personal = Promise.all([
 const mode = html.dataset.mode || 'plain';
 // 成就（js/achievements.js）：导航栏里还没找到的几项先上锁，在房间里找到了才打开
 const achievements = mode === 'room' ? createAchievements({ label: (route) => nav.label(route) }) : null;
-const nav = createNav(document, { locked: achievements?.lockedRoutes() ?? [] }); // 和下面加的 is-room / is-plain 在同一帧里生效，不会闪
+const nav = createNav(document, { locked: [] }); // Todos os botões do menu (Sobre, Currículo, Projetos, Contato) sempre livres para clique/toque
 achievements?.onUnlock((a) => { if (a.route) nav.unlock(a.route); });
 if (mode !== 'room') {
   plain(mode === 'soft' ? 'soft' : undefined);
