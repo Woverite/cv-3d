@@ -187,7 +187,7 @@ export class BakedRoom {
     this.scene = scene;
     this.layers = data.layers || LAYERS;
     this.sh = shaders(this.layers);
-    const aniso = this.aniso = renderer.capabilities.getMaxAnisotropy();
+    const aniso = this.aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const U = this.U = {
       useAlbedo: { value: 1 }, hiK: { value: 0 }, hiN: { value: 0 },
       hiC: { value: [...Array(MAX_BOXES)].map(() => new THREE.Vector3()) },

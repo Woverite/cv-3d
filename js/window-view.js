@@ -436,7 +436,7 @@ export async function createWindowView({ base, view, win, scene, camera, rendere
   if (cars) { cars.renderOrder = 4; city.add(cars); }
 
   // 雨：窗外的一个盒子里（窗户中心的坐标系）
-  const rain = rainMesh(2600);
+  const rain = rainMesh(500);
   rain.renderOrder = 5;
   root.add(rain);
 

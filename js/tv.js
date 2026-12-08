@@ -56,6 +56,11 @@ export class TV {
       this.color.multiplyScalar(Math.exp(-dt * 10));
       return;
     }
+    this._acc = (this._acc || 0) + dt;
+    const minStep = audible ? 1 / 18 : 1 / 5;
+    if (this._acc < minStep && !this.osd && this.state === 'playing') return;
+    dt = this._acc;
+    this._acc = 0;
     if (this.state === 'static') {
       this.left -= dt;
       this.drawStatic();

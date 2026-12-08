@@ -70,8 +70,8 @@ export async function start(content, { nav = null, music = null, achievements = 
   };
 
   // ---------- 渲染器 ----------
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  let dpr = 1;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  let dpr = window.innerWidth > 1440 ? 0.85 : 1;
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -144,7 +144,7 @@ export async function start(content, { nav = null, music = null, achievements = 
           new THREE.TextureLoader().load(new URL(p.file, manifestUrl).href, (tex) => {
             tex.flipY = false; // 和 glTF 的贴图一样（UV 的 v 是倒过来的）
             tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
             for (const m of room.byMat.get(k)) { m.material.uniforms.albedoMap.value = tex; m.visible = true; }
             for (const m of tapeMeshes) m.visible = true;
             posterTitles[k] = p.title || '';
@@ -181,7 +181,7 @@ export async function start(content, { nav = null, music = null, achievements = 
   }
   const noteTex = new THREE.CanvasTexture(paintNote({ name: content.name, links }));
   noteTex.colorSpace = THREE.SRGBColorSpace;
-  noteTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  noteTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const contactNote = room.decal('notepad', noteTex);
   // 书桌上的木头万年历：数字方块、星期滚筒、月份条拆出来，拨到今天（过了零点自己翻）
   const deskCal = createDeskCalendar(room);
