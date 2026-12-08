@@ -739,6 +739,23 @@ main h1, main h2 { font-family: var(--display); letter-spacing: 0.04em; }
   .tvsub-dots { gap: 0; }
   .tvsub-dots button { width: 30px; height: 32px; background-size: 22px 4px; }
 }
+.zoom-controls {
+  position: fixed; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 6;
+  display: flex; gap: 6px; pointer-events: auto;
+}
+.zoom-controls button {
+  width: 38px; height: 38px; border-radius: 999px;
+  border: 1px solid rgba(239, 230, 214, 0.24);
+  background: rgba(11, 10, 9, 0.72); color: #efe6d6;
+  font: 600 18px/1 var(--sans); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.zoom-controls button:hover, .zoom-controls button:active {
+  background: rgba(239, 230, 214, 0.18); border-color: rgba(239, 230, 214, 0.5);
+}
+
 @media (max-width: 720px) {
   #gl, .topbar a, .back { -webkit-tap-highlight-color: transparent; }
   /* Menu superior mobile adaptado: marca no topo + pílulas clicáveis com o polegar */

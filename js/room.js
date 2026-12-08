@@ -587,7 +587,9 @@ export async function start(content, { nav = null, music = null, achievements = 
     const k = orbiting() ? 0.05 : 0.008; // 头跟着鼠标轻轻平移几厘米：窗外近景 / 远景和屋里物件之间有层次
     camera.position.copy(cur.pos).addScaledVector(right, par.x * k).addScaledVector(up, -par.y * k * 0.5);
     camera.rotation.set(cur.pitch, cur.yaw, 0, 'YXZ');
-    if (Math.abs(camera.fov - cur.fov) > 1e-3) { camera.fov = cur.fov; camera.updateProjectionMatrix(); }
+    viewZoom += (viewZoomT - viewZoom) * (1 - Math.exp(-dt * 10));
+    const targetFov = clamp(cur.fov * (canLook() ? 1 : viewZoom), 22, 82);
+    if (Math.abs(camera.fov - targetFov) > 1e-3) { camera.fov = targetFov; camera.updateProjectionMatrix(); }
     // 对焦：开场对着转的中心（电脑），点进物件就对着那个物件；量的是沿视线方向的距离（焦平面和画面平行）。
     // 换目标时焦点慢慢跟过去，飞行途中就像摄影师在拉焦
     fwd.set(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -601,10 +603,36 @@ export async function start(content, { nav = null, music = null, achievements = 
     lens.focus = focusSnap || !Number.isFinite(lens.focus) ? fd : lens.focus + (fd - lens.focus) * (1 - Math.exp(-dt * 6));
     focusSnap = false;
   }
+  let viewZoom = 1, viewZoomT = 1;
   function zoom(k) {
-    const current = activeLook();
-    current.distT = clamp(current.distT * k, ...(view === 'window' ? [.72, 1.12] : C.distRange));
+    if (canLook()) {
+      const current = activeLook();
+      const range = view === 'window' ? [.68, 1.25] : [C.distRange[0] * 0.8, C.distRange[1] * 1.35];
+      current.distT = clamp(current.distT * k, ...range);
+    } else {
+      viewZoomT = clamp(viewZoomT * k, 0.72, 1.48);
+    }
   }
+  function resetZoom() {
+    viewZoomT = 1;
+    if (view === 'window') windowLook.distT = 1;
+    else look.distT = C.dist;
+  }
+  // Controles manuais de zoom (+ / − / ↺) no canto inferior direito — facilita no celular e no desktop
+  const zoomBar = document.createElement('div');
+  zoomBar.className = 'zoom-controls';
+  zoomBar.innerHTML = '<button type="button" data-z="in" aria-label="Aproximar">+</button>'
+    + '<button type="button" data-z="out" aria-label="Afastar">−</button>'
+    + '<button type="button" data-z="reset" aria-label="Resetar zoom">↺</button>';
+  zoomBar.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-z]');
+    if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.z === 'in') zoom(0.84);
+    else if (b.dataset.z === 'out') zoom(1.18);
+    else resetZoom();
+  });
+  $('room')?.append(zoomBar);
   function turnLook(dx, dy) {
     const current = activeLook();
     current.yawT -= dx;
@@ -925,7 +953,7 @@ export async function start(content, { nav = null, music = null, achievements = 
       const before = Math.hypot(a.x - b.x, a.y - b.y);
       p.x = e.clientX; p.y = e.clientY;
       const after = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch && canLook()) zoom(Math.exp((before - after) * 0.005)); // 两指分开 = 拉近
+      if (pinch) zoom(Math.exp((before - after) * 0.005)); // 两指分开 = 拉近
       pinch = 1;
       return;
     }
