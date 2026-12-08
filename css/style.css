@@ -739,24 +739,43 @@ main h1, main h2 { font-family: var(--display); letter-spacing: 0.04em; }
   .tvsub-dots { gap: 0; }
   .tvsub-dots button { width: 30px; height: 32px; background-size: 22px 4px; }
 }
-@media (max-width: 600px) {
-  /* 导航栏分两行：名字一行，六项一行平分整个宽度（每一项都是一整格，手指好点）；字号跟着屏幕宽度走 */
-  .topbar { flex-wrap: wrap; gap: 0 10px; }
-  .topbar .brand { flex: 1 1 100%; padding: 3px 0; margin: 0; font-size: 16px; letter-spacing: 0.06em; }
-  .topbar .tabs { flex: 1 1 100%; gap: 0; margin: 0 0 -8px; }
-  .topbar .tabs a { flex: 1 1 auto; padding: 8px 0; border-radius: 0; text-align: center; font-size: clamp(12px, 3.3vw, 14px); letter-spacing: 0.04em; }
-  .topbar .tabs a::before { display: none; } /* 本来就是一整格，不用再往外撑（往上撑会盖住名字那一行） */
-  /* 当前项的反色底只衬在字下面，不铺满整格 */
-  .topbar .tabs .tab-label { display: inline-block; padding: 2px 5px; margin: 0 -5px; border-radius: 4px; }
-  .topbar .tabs a[aria-current="page"], .is-room .topbar .tabs a[aria-current="page"] { background: none; color: inherit; text-shadow: inherit; }
-  .topbar .tabs a[aria-current="page"] .tab-label { background: var(--fg); color: var(--bg); }
-  .is-room .topbar .tabs a[aria-current="page"] .tab-label { background: var(--nav-on); color: var(--nav-on-fg); text-shadow: none; }
-  .is-plain section { scroll-margin-top: 104px; }
-  /* 3D 版：导航栏变高了，返回按钮和唱片卡片往下让 */
-  .back { top: calc(max(12px, env(safe-area-inset-top)) + 82px); }
-  .music-player { top: calc(max(12px, env(safe-area-inset-top)) + 84px); }
-  /* 底部提示条放不下一行：换行、居中 */
-  :root.js .help { width: calc(100% - 32px); white-space: normal; text-align: center; font-size: 14px; line-height: 1.5; }
+@media (max-width: 720px) {
+  #gl, .topbar a, .back { -webkit-tap-highlight-color: transparent; }
+  /* Menu superior mobile adaptado: marca no topo + pílulas clicáveis com o polegar */
+  .topbar { flex-wrap: wrap; gap: 8px 10px; }
+  .is-room .topbar {
+    padding: max(10px, env(safe-area-inset-top)) 14px 12px;
+    background: linear-gradient(180deg, rgba(6, 7, 11, 0.82) 0%, rgba(6, 7, 11, 0.45) 75%, rgba(6, 7, 11, 0) 100%);
+  }
+  .topbar .brand { flex: 1 1 100%; padding: 2px 0; margin: 0; font-size: 15px; letter-spacing: 0.1em; text-align: center; }
+  .topbar .tabs {
+    flex: 1 1 100%; display: flex; justify-content: center; gap: 6px; margin: 0;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .topbar .tabs::-webkit-scrollbar { display: none; }
+  .topbar .tabs a {
+    flex: 1 1 0; min-width: 0; min-height: 36px; display: inline-flex; align-items: center; justify-content: center;
+    padding: 6px 8px; border-radius: 999px; text-align: center;
+    font-size: clamp(11px, 3vw, 13px); letter-spacing: 0.06em; white-space: nowrap;
+  }
+  .is-room .topbar .tabs a {
+    background: rgba(14, 14, 18, 0.62); border: 1px solid rgba(239, 230, 214, 0.18);
+    backdrop-filter: blur(8px); color: var(--nav-fg); text-shadow: none;
+  }
+  .topbar .tabs a::before { display: none; }
+  .topbar .tabs .tab-label { display: inline-block; padding: 0; margin: 0; border-radius: 0; background: none !important; color: inherit !important; }
+  .is-room .topbar .tabs a[aria-current="page"] {
+    background: var(--nav-on); border-color: var(--nav-on); color: var(--nav-on-fg);
+  }
+  .is-plain section { scroll-margin-top: 108px; }
+  /* Botão voltar e vitrola abaixo do menu mobile */
+  .back { top: calc(max(12px, env(safe-area-inset-top)) + 92px); left: 14px; min-height: 38px; padding: 8px 14px; }
+  .music-player { top: calc(max(12px, env(safe-area-inset-top)) + 92px); }
+  /* Barra inferior compacta e elevada para não colidir com o botão ← Portfólio do Framer */
+  :root.js .help {
+    width: calc(100% - 28px); bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px));
+    white-space: normal; text-align: center; font-size: 12.5px; line-height: 1.5;
+  }
 }
 
 /* 答录机放留言的字幕（js/answering.js）：底子和电视字幕一样，上面一行是答录机报的第几条、什么时候，下面一行是谁说的 */

@@ -111,8 +111,8 @@
     } catch { /* 拿不到显卡信息就当作正常 */ }
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
-  // 手机 = 手指操作、屏幕短边不到 600px（iPad 这种大屏照样进 3D）
-  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  // Abrir a versão 3D diretamente também no celular (fallback para texto apenas se não houver WebGL2)
+  const phone = false;
   let chose = false;
   try {
     if (q.has('room')) localStorage.setItem('scene-cv:room', '1');

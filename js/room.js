@@ -929,7 +929,8 @@ export async function start(content, { nav = null, music = null, achievements = 
       pinch = 1;
       return;
     }
-    if (down && !dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
+    const dragLimit = e.pointerType === 'touch' ? 14 : 6;
+    if (down && !dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > dragLimit) {
       dragging = true;
       setHover(null);
       if (canLook()) canvas.style.cursor = 'grabbing';
