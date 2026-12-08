@@ -71,28 +71,29 @@ export async function start(content, { nav = null, music = null, achievements = 
 
   // ---------- 渲染器 ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+  let dpr = 1;
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#07080c');
   const camera = new THREE.PerspectiveCamera(34, 1, 0.02, 120);
-  // 画布自带的抗锯齿管不到 EffectComposer 的离屏缓冲：CameraPass 代替 RenderPass，场景先画进它自己的多重采样 HDR 缓冲，
-  // 顺路做白平衡和景深（js/grade.js），再交给后面的辉光、调色
+  const qs = new URLSearchParams(location.search);
+  const useComposer = qs.has('look') || qs.has('looks');
+  const compareWindow = qs.get('window') === 'compare';
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(dpr);
   const lens = new CameraPass({ renderer, scene, camera, samples: Math.min(2, renderer.capabilities.maxSamples) });
   composer.addPass(lens);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.5, 0.9);
+  bloom.enabled = useComposer;
   composer.addPass(bloom);
-  const streak = new StreakPass(); // 亮光点的横向拉丝光（只有"电影感"开着）
+  const streak = new StreakPass();
   composer.addPass(streak);
   composer.addPass(new OutputPass());
-  const grade = new GradePass({ renderer, bloom, lens, streak, camera }); // 调色接在 OutputPass 后面（处理的是 sRGB 画面）
+  const grade = new GradePass({ renderer, bloom, lens, streak, camera });
   composer.addPass(grade);
-  const qs = new URLSearchParams(location.search);
-  const compareWindow = qs.get('window') === 'compare';
-  grade.set(qs.get('look') || 'cinema');
+  if (useComposer) grade.set(qs.get('look') || 'cinema');
   if (qs.has('looks')) lookPicker(grade, (k) => grade.set(k));
 
   // ---------- 下载 ----------
@@ -103,10 +104,10 @@ export async function start(content, { nav = null, music = null, achievements = 
   const M = data.manifest;
   const steam = makeSteam(scene, room.byMat.get('mug.0')?.[0]);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const activity = await makeBoard(scene, renderer, M.hotspots?.shelf?.[0], personal || qs.has('usage')).catch(err => {
-    console.warn('Activity board unavailable', err);
-    return null;
-  });
+  // Livros, fotos e almanaque ficam apenas como decoração visual da sala (não clicáveis e sem peso extra de texturas)
+  delete room.hotspots.shelf;
+  delete room.hotspots.photos;
+  const activity = null;
   // 左手边那面墙（画架和窗户之间）的海报和它下面几张打印的插图：烘焙时和墙一起打了光，贴图是空白的占位纸。
   // 两组海报共用模型、烘焙光照和四角胶带，清单按材质名 poster、poster_2… 指定贴图和悬停标题。
   const posterKeys = [...room.byMat.keys()].filter((k) => /^poster(_\d+)?$/.test(k));
@@ -313,8 +314,8 @@ export async function start(content, { nav = null, music = null, achievements = 
   }
 
   // ---------- 灯 ----------
-  // ---------- 书架上的真书（js/books.js）----------
-  const shelfBooks = createBooks({ room, scene, camera, books, frame: () => covered() });
+  // ---------- 书架上的真书（desativado: apenas decoração visual）----------
+  const shelfBooks = null;
   let pageKey = '';
   const bookSlug = (i) => shelfBooks.entry(i)?.b.title || String(i + 1);
   function openBook(i, push = true) {
@@ -340,15 +341,8 @@ export async function start(content, { nav = null, music = null, achievements = 
     renderPanel();
   }
 
-  // ---------- 照片墙（js/photos.js）----------
-  // 照片墙：个人模式（见 main.js）下本地有做旧过的真实照片（assets/photos/photos.json，不进 Git）就用它们，没有就用 index.html 里的样片
+  // ---------- 照片墙（desativado: apenas decoração visual）----------
   let photoWall = null;
-  (personal ? fetch(new URL('../assets/photos/photos.json', import.meta.url), { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null))
-    .then((local) => {
-      photoWall = createPhotos({ room, scene, photos: local?.photos?.length ? local.photos : content.photos || [] });
-      if (view === 'photos') renderPanel();
-    });
 
   // ---------- 键盘左边那摞纸 = Papers（js/papers.js）----------
   // 热点 papers 每份文件一个盒子，从下往上：期刊论文、会议论文、对折的报纸（盒子是报纸朝上那半张）。内容层里的顺序是倒过来的
@@ -1069,7 +1063,10 @@ export async function start(content, { nav = null, music = null, achievements = 
     if (pk !== pageKey) { pageKey = pk; if (view === 'shelf') renderPanel(); }
     photoWall?.update(light.room, dt);
     windowView?.update(dt);
-    if (render) composer.render(dt);
+    if (render) {
+      if (useComposer) composer.render(dt);
+      else renderer.render(scene, camera);
+    }
   }
 
   // 自适应画质：前几秒帧率太低就降分辨率，再不行就关掉辉光
