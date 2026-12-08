@@ -1,0 +1,42 @@
+{
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4.2,
+      "kicker": { "pt": "BRANDING & AUDIOVISUAL · FITA 03", "en": "BRANDING & VIDEO · TAPE 03" },
+      "line": { "pt": "Identidade Visual, Relatórios e Vídeos Institucionais", "en": "Brand Consistency, Reports & Corporate Videos" },
+      "sub": {
+        "pt": "Designer Gráfico Sênior na Convita (ONG), mantendo a integridade visual da marca de ponta a ponta.",
+        "en": "Senior Graphic Designer at Convita (NGO), leading brand visual consistency across every digital and print touchpoint."
+      },
+      "cover": { "anim": "sample-chart", "t": 2.4 }
+    },
+    {
+      "type": "anim",
+      "anim": "sample-chart",
+      "dur": 5.0,
+      "tag": true,
+      "heading": { "pt": "Frentes de Entrega · Convita", "en": "Core Deliverables · Convita" },
+      "bars": [86, 92, 95, 90],
+      "labels": [
+        { "pt": "Marca", "en": "Brand" },
+        { "pt": "Relatórios", "en": "Reports" },
+        { "pt": "Pitch", "en": "Pitch" },
+        { "pt": "Vídeos", "en": "Videos" }
+      ],
+      "sub": {
+        "pt": "Diagramação de relatórios institucionais e apresentações estratégicas para investidores, parceiros e premiações nacionais.",
+        "en": "Institutional reports, investor pitch decks, and corporate videos for national awards and campaigns across Brazil."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.8,
+      "line": { "pt": "Figma · Affinity · DaVinci Resolve", "en": "Figma · Affinity · DaVinci Resolve" },
+      "sub": {
+        "pt": "Facilitador visual em negociações complexas de captação.",
+        "en": "Directly impacting high-stakes fundraising negotiations."
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4.2,
+      "kicker": { "pt": "LIDERANÇA CRIATIVA · FITA 01", "en": "CREATIVE LEADERSHIP · TAPE 01" },
+      "line": { "pt": "Design & Pós-Produção para +25 Marcas", "en": "Design & Video Post-Production for 25+ Brands" },
+      "sub": {
+        "pt": "Liderança ativa do time de design e edição de vídeo na Assessoria Catalisa, unindo direção visual, motion graphics e fluxos ágeis.",
+        "en": "Leading the visual design and video editing team at Assessoria Catalisa, combining visual direction, motion graphics, and optimized workflows."
+      },
+      "cover": { "anim": "sample-chart", "t": 4 }
+    },
+    {
+      "type": "number",
+      "dur": 4.8,
+      "items": [
+        { "value": "25+", "from": "1", "label": { "pt": "marcas distintas com pós-produção de vídeo dedicada", "en": "distinct brands with tailored video post-production" } },
+        { "value": "900k+", "from": "100k", "label": { "pt": "visualizações acumuladas com edições de vídeo", "en": "views generated through video editing" } }
+      ],
+      "sub": {
+        "pt": "Motion design, sound design e identidades visuais customizadas para cada modelo de negócio.",
+        "en": "Advanced motion graphics, sound design, and specialized visual styling tailored to each brand's identity."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.8,
+      "line": { "pt": "CapCut · Canva · Affinity · Photoshop · Illustrator · DaVinci Resolve", "en": "CapCut · Canva · Affinity · Photoshop · Illustrator · DaVinci Resolve" },
+      "sub": {
+        "pt": "Entregas ágeis, concisas e alinhadas aos mais altos padrões do mercado.",
+        "en": "Concise, high-quality deliverables meeting top-tier industry standards."
+      }
+    }
+  ]
+}

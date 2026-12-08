@@ -1,0 +1,36 @@
+{
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4.2,
+      "kicker": { "pt": "PORTFÓLIO COMPLETO · FITA 04", "en": "FULL PORTFOLIO · TAPE 04" },
+      "line": { "pt": "Impresso, Embalagens, UX & Motion", "en": "Print, Packaging, UX & Motion Design" },
+      "sub": {
+        "pt": "Experiências na Let's Fly, desNegocio e Antera — do design editorial e embalagens à direção de conteúdo audiovisual.",
+        "en": "Experience across Let's Fly, desNegocio, and Antera — from packaging and signage to data-backed presentations and podcasts."
+      },
+      "cover": { "anim": "sample-chart", "t": 1.6 }
+    },
+    {
+      "type": "number",
+      "dur": 4.6,
+      "items": [
+        { "value": "6+", "from": "0", "label": { "pt": "anos unindo design, marketing e storytelling visual", "en": "years uniting design, marketing, and visual storytelling" } },
+        { "value": "5", "from": "0", "label": { "pt": "formações em Design Gráfico, UX, Branding e Growth", "en": "degrees & specializations in Graphic Design, UX, Branding & Growth" } }
+      ],
+      "sub": {
+        "pt": "Explore os cases visuais completos em matheusdesign.framer.website.",
+        "en": "Explore full visual case studies at matheusdesign.framer.website."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.8,
+      "line": { "pt": "matheusdesign.framer.website", "en": "matheusdesign.framer.website" },
+      "sub": {
+        "pt": "Clique no link do painel para abrir o portfólio completo.",
+        "en": "Click the link in the panel to open the full portfolio."
+      }
+    }
+  ]
+}

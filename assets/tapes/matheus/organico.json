@@ -1,0 +1,36 @@
+{
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4.2,
+      "kicker": { "pt": "IMPACTO SOCIAL · FITA 02", "en": "SOCIAL IMPACT · TAPE 02" },
+      "line": { "pt": "Design Estratégico para Conversão de Doações", "en": "Strategic Design Optimized for Donor Conversion" },
+      "sub": {
+        "pt": "Orgânico Solidário (ONG) — criação de ativos digitais (Stories, Feed e Reels) unindo narrativa socioambiental e conversão.",
+        "en": "Orgânico Solidário (NGO) — strategic digital assets (Stories, Feed, and Reels) uniting socioenvironmental storytelling and conversion."
+      },
+      "cover": { "anim": "sample-chart", "t": 3.2 }
+    },
+    {
+      "type": "number",
+      "dur": 5.2,
+      "items": [
+        { "value": "R$ 5M+", "from": "R$ 0", "label": { "pt": "em doações captadas com apoio da estratégia visual", "en": "in donations raised supported by visual strategy" } },
+        { "value": "620t", "from": "0t", "label": { "pt": "de alimentos distribuídos · 110 produtores · 85 comunidades", "en": "of food distributed · 110 producers · 85 communities" } }
+      ],
+      "sub": {
+        "pt": "Mais de R$ 5 milhões captados, viabilizando 620 toneladas de alimentos, 110 produtores agroecológicos e 85 comunidades.",
+        "en": "Helped raise over R$ 5 million, enabling 620 tons of food distribution, 110 agroecological producers, and 85 communities."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.8,
+      "line": { "pt": "Illustrator · Photoshop · DaVinci Resolve", "en": "Illustrator · Photoshop · DaVinci Resolve" },
+      "sub": {
+        "pt": "Comunicação visual orientada a dados e impacto real.",
+        "en": "Visual storytelling driven by strategy and real-world impact."
+      }
+    }
+  ]
+}

@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="pt-BR" data-langs="pt-BR en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matheus Reis · Currículo 3D / 3D Résumé</title>
+<meta name="description" content="Matheus Reis — Líder de Design &amp; Edição de Vídeo, Soluções Visuais e Branding Criativo. Currículo interativo 3D bilíngue (PT-BR / EN).">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<!-- 3D 房间要用到的全部 JS 模块（node scripts/room-modules.mjs 生成，别手改） -->
+<script type="application/json" id="room-modules">[
+  "js/content.js",
+  "js/nav.js",
+  "js/music.js",
+  "js/music-tracks.js",
+  "js/achievements.js",
+  "js/lang-picker.js",
+  "js/room.js",
+  "js/i18n.js",
+  "js/vinyl-audio.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/EffectComposer.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/UnrealBloomPass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/OutputPass.js",
+  "js/tv.js",
+  "js/activity/board.js",
+  "js/activity/steam.js",
+  "js/pc.js",
+  "js/paint.js",
+  "js/deskcal.js",
+  "js/answering.js",
+  "js/phone.js",
+  "js/dial.js",
+  "js/baked.js",
+  "js/grade.js",
+  "js/turntable.js",
+  "js/books.js",
+  "js/photos.js",
+  "js/sleeves.js",
+  "js/window-view.js",
+  "js/papers.js",
+  "js/sfx.js",
+  "js/i18n/en.js",
+  "js/i18n/zh-CN.js",
+  "js/i18n/fr.js",
+  "js/i18n/ja.js",
+  "js/i18n/pt-BR.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/CopyShader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/ShaderPass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/MaskPass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/Pass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/LuminosityHighPassShader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/OutputShader.js",
+  "js/tapes/index.js",
+  "js/tapes/util.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/SVGLoader.js",
+  "js/activity/calendar.js",
+  "js/screensaver.js",
+  "js/pc-pixel.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/DRACOLoader.js",
+  "js/sfx-synth.js",
+  "js/tapes/bars.js",
+  "js/tapes/synth.js",
+  "js/tapes/bounce.js",
+  "js/tapes/rain.js",
+  "js/tapes/show.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/utils/BufferGeometryUtils.js",
+  "js/tapes/anims.js"
+]</script>
+<script>
+// 先决定用 3D 房间还是静态版（js/main.js 照着走），越早越好：3D 的话进度画面第一时间出来，大文件也马上开始下（js/boot.js）。
+// 和 felixrieseberg.com 的思路一样：没有 WebGL2、或者 GPU 是软件渲染（SwiftShader 等）时，3D 会卡死机器，给静态版。
+// 手机也先给静态版：房间是给大屏幕、鼠标做的，手机上还要先走流量下十几 MB。静态版上方有"仍然打开 3D"的链接。
+// ?room=1 强制 3D（记住，下次直接进 3D），?plain=1 强制静态版（忘掉）。
+(() => {
+  const html = document.documentElement, q = new URLSearchParams(location.search);
+  html.classList.add('js');
+  // 界面语言（js/i18n.js）：?lang= > 上次选的 > 浏览器的首选语言 > 下面 <html lang> 原本写的。网站主人写的语言留在 data-lang-default；
+  // <html data-langs="en zh-CN"> 可以只开放其中几种。不是英文时先把界面上的字藏一下，等 js/i18n.js 换好字再露出来（不闪英文）
+  try {
+    const offered = (html.dataset.langs || 'en zh-CN fr ja pt-BR').split(/\s+/).filter(Boolean);
+    const fit = (tag) => { const s = String(tag || '').toLowerCase(); return s ? offered.find((c) => c.toLowerCase() === s) || offered.find((c) => c.split('-')[0].toLowerCase() === s.split('-')[0]) : undefined; };
+    let saved = null;
+    try { saved = localStorage.getItem('scenecv.lang'); } catch { /* 隐私模式 */ }
+    html.dataset.langDefault = html.lang || 'en';
+    const lang = fit(q.get('lang')) || fit(saved) || (navigator.languages || [navigator.language]).map(fit).find(Boolean) || fit(html.lang) || offered[0];
+    if (fit(q.get('lang'))) try { localStorage.setItem('scenecv.lang', lang); } catch { /* 不记 */ }
+    html.lang = lang;
+    if (!/^en\b/i.test(lang)) {
+      html.classList.add('i18n-wait');
+      setTimeout(() => html.classList.remove('i18n-wait'), 4000); // 万一 js/i18n.js 没加载上：别一直藏着
+    }
+  } catch { /* 出错就按原来的 <html lang> */ }
+  let gl = null, soft = false;
+  try { gl = document.createElement('canvas').getContext('webgl2'); } catch { /* 没有 WebGL */ }
+  if (gl) {
+    try {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      soft = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i.test(name)
+        || !document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    } catch { /* 拿不到显卡信息就当作正常 */ }
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  // 手机 = 手指操作、屏幕短边不到 600px（iPad 这种大屏照样进 3D）
+  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  let chose = false;
+  try {
+    if (q.has('room')) localStorage.setItem('scene-cv:room', '1');
+    else if (q.has('plain')) localStorage.removeItem('scene-cv:room');
+    chose = localStorage.getItem('scene-cv:room') === '1';
+  } catch { /* 隐私模式之类：不记 */ }
+  const room = q.has('room') || (chose && !q.has('plain'));
+  const why = soft ? 'gpu' : phone ? 'phone' : ''; // 为什么先给静态版（静态版上方那句话按这个换）
+  const mode = (q.has('plain') && !room) || !gl ? 'plain' : why && !room ? 'soft' : 'room';
+  html.dataset.mode = mode;
+  if (mode === 'soft') html.dataset.why = why;
+  if (mode !== 'room') return;
+  html.classList.add('is-room');
+  // 房间的 JS 一次性全告诉浏览器，一起下
+  for (const href of JSON.parse(document.getElementById('room-modules').textContent)) {
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = href;
+    document.head.append(link);
+  }
+})();
+</script>
+<script type="module" src="js/boot.js"></script>
+</head>
+<body>
+
+<!--
+  内容层：网站的真实内容都写在这里（以后可以换成 CMS / Markdown 生成）。
+  3D 房间启动时从这里读数据；设备跑不动 3D 时，这一层本身就是静态版网站。
+  每个带 data-nav 的 section 会在顶部导航栏里出现一项（data-nav 是导航栏上显示的名字）。
+-->
+<main id="content">
+  <header class="hero">
+    <h1 data-name>Matheus Reis</h1>
+    <div class="tagline">
+      <p data-l10n="tagline" lang="pt-BR">Líder de Design &amp; Edição de Vídeo · Soluções Visuais &amp; Branding Criativo · Rio de Janeiro, RJ</p>
+      <p data-l10n="tagline" lang="en">Design &amp; Video Editing Lead · Visual Solutions &amp; Creative Branding · Rio de Janeiro, Brazil</p>
+    </div>
+    <p class="notice" id="try-room" hidden><span data-why="gpu" data-i18n="plain.gpu">Your device may struggle with the 3D room, so this text version is shown first.</span><span data-why="phone" data-i18n="plain.phone">The 3D room is made for bigger screens, so phones get this text version first.</span> <a href="?room=1" data-i18n="plain.tryRoom">Try the 3D room anyway →</a></p>
+  </header>
+
+  <section id="about" data-nav="About">
+    <h2>About</h2>
+    <div data-l10n="about-intro" lang="pt-BR">
+      <p>Líder de Design &amp; Edição de Vídeo, Especialista em Soluções Visuais e Branding Criativo com experiência comprovada no desenvolvimento de peças de alta conversão (impresso e digital), edição de vídeo e gestão de identidade visual.</p>
+      <p>Unindo estratégia e comunicação visual, colaborei na captação de mais de R$ 5 milhões em doações para projetos sociais e ONGs, e alcancei mais de 900.000 visualizações com minhas edições de vídeo.</p>
+    </div>
+    <div data-l10n="about-intro" lang="en">
+      <p>Design &amp; Video Editing Lead specializing in Visual Solutions and Creative Branding, with a proven track record in high-converting assets (print and digital), video editing, and visual identity management.</p>
+      <p>Driven by strategy, I have helped raise over R$ 5 million in donations for NGOs and social projects and generated over 900,000 views through my video editing, transforming creative ideas into impactful visual stories.</p>
+    </div>
+    <div class="pc-menu" lang="pt-BR" data-label="PT-BR" data-l10n="pc-menu">
+      <article data-cmd="PERFIL">
+        <h3>Quem sou eu</h3>
+        <p>Sou Matheus Reis, Líder de Design &amp; Edição de Vídeo no Rio de Janeiro, especialista em Soluções Visuais e Branding Criativo.</p>
+        <p>Unindo estratégia e comunicação visual, ajudei a captar mais de R$ 5 milhões em doações para projetos sociais e ONGs e alcancei mais de 900.000 visualizações com minhas edições de vídeo.</p>
+        <p>Neste estúdio 3D você pode explorar minha trajetória no computador, folhear meu currículo nos papéis sobre a mesa, ver destaques nas fitas da TV à direita e abrir meu portfólio no bloco de notas.</p>
+      </article>
+      <article data-cmd="ATUAL" data-updated="2026">
+        <h3>Momento atual</h3>
+        <p>Atuo como Líder de Design &amp; Edição de Vídeo na Assessoria Catalisa (desde 02/2026), conduzindo o time criativo e implementando fluxos otimizados para entregas ágeis e de alto padrão.</p>
+        <p>Coordeno e executo pós-produção de vídeo para mais de 25 marcas distintas, combinando motion design, sound design e identidades visuais customizadas.</p>
+      </article>
+      <article data-cmd="CARREIRA">
+        <h3>Experiências</h3>
+        <ol>
+          <li data-when="02/2026–atual" data-tape="Catalisa"><b>Assessoria Catalisa · Líder de Design &amp; Edição de Vídeo</b>
+            <p>Liderança ativa do time de design e edição de vídeo com fluxos otimizados. Coordenação de pós-produção para +25 marcas (motion design, sound design e identidades visuais). Ferramentas: CapCut, Canva, Affinity, Photoshop, Illustrator e DaVinci Resolve.</p></li>
+          <li data-when="01/2025–03/2026" data-tape="Convita"><b>Convita (ONG) · Designer Gráfico Sênior</b>
+            <p>Gestão da integridade visual da marca em canais digitais, impressos, apresentações executivas e relatórios para investidores e doadores. Produção e edição de vídeos institucionais e conteúdos para premiações nacionais. Ferramentas: Figma, Affinity e DaVinci Resolve.</p></li>
+          <li data-when="12/2023–04/2025" data-tape="Orgânico"><b>Orgânico Solidário (ONG) · Design &amp; Marketing Pleno</b>
+            <p>Design estratégico de Stories e Feed voltado à conversão de doações: mais de R$ 5 milhões captados, 620 toneladas de alimentos distribuídos, 110 produtores agroecológicos e 85 comunidades apoiadas. Edição de Reels socioambientais. Ferramentas: Illustrator, Photoshop e DaVinci Resolve.</p></li>
+          <li data-when="07/2023–03/2024" data-tape="Portfólio"><b>Let's Fly · Designer Gráfico Júnior</b>
+            <p>Concepção de materiais impressos e digitais (sinalizações, embalagens, rótulos, Reels, Stories e Feed) orientada a dados, além de relatórios de performance e benchmarking. Ferramentas: Illustrator, Photoshop e DaVinci Resolve.</p></li>
+          <li data-when="03/2022–06/2023"><b>desNegocio · Gestor de Podcast Júnior</b>
+            <p>Gestão de produção, edição e posicionamento de conteúdo em formato podcast.</p></li>
+          <li data-when="08/2020–09/2022"><b>Antera Gestão de Recursos · Estrategista de Comunicação &amp; Marketing Jr.</b>
+            <p>Planejamento comunicacional e estratégias de marketing voltadas ao posicionamento institucional.</p></li>
+        </ol>
+      </article>
+      <article data-cmd="FORMACAO">
+        <h3>Formação</h3>
+        <ol>
+          <li data-when="08/2024–06/2026"><b>Tecnólogo em Design Gráfico (2ª Graduação) · Universidade de Franca</b>
+            <p>Formação dedicada a soluções visuais, editorial, tipografia e identidade de marca.</p></li>
+          <li data-when="07/2024"><b>Especialização em UX Design · Google - Coursera</b>
+            <p>Arquitetura da informação, pesquisa com usuários e prototipação focada em conversão.</p></li>
+          <li data-when="05/2023"><b>Pós-graduação em Marketing e Growth · Descomplica</b>
+            <p>Estratégias de aquisição, retenção e comunicação orientada a métricas.</p></li>
+          <li data-when="05/2023"><b>MBA em Marketing e Branding · Descomplica</b>
+            <p>Gestão de marca, posicionamento criativo e consistência em múltiplos pontos de contato.</p></li>
+          <li data-when="12/2020"><b>Bacharel em Publicidade e Propaganda · UniCarioca</b>
+            <p>Base sólida em direção criativa, comunicação estratégica e campanhas integradas.</p></li>
+        </ol>
+      </article>
+      <article data-cmd="SKILLS">
+        <h3>Habilidades &amp; Contato</h3>
+        <ol>
+          <li><b>Design</b>
+            <p>Illustrator, Photoshop, Figma, Adobe XD, Canva e Affinity. Criação de design editorial e materiais de alta conversão.</p></li>
+          <li><b>Vídeo</b>
+            <p>CapCut, DaVinci Resolve, Premiere e OBS Studio. Storytelling visual, motion graphics e decupagem qualificada.</p></li>
+          <li><b>Outros</b>
+            <p>Microsoft Office, Arquitetura da informação, Prototipação, Resolução de problemas e Inglês.</p></li>
+          <li><b>Portfólio &amp; Contato</b>
+            <p>Veja cases completos em matheusdesign.framer.website ou clique no bloco de notas na mesa para acessar meu LinkedIn e Portfólio.</p></li>
+        </ol>
+      </article>
+    </div>
+    <div class="pc-menu" lang="en" data-label="EN" data-l10n="pc-menu">
+      <article data-cmd="WHOAMI">
+        <h3>Who I am</h3>
+        <p>I'm Matheus Reis, a Design &amp; Video Editing Lead based in Rio de Janeiro, specializing in Visual Solutions and Creative Branding.</p>
+        <p>Driven by strategy, I have helped raise over R$ 5 million in donations for NGOs and social projects and generated over 900,000 views through video editing, transforming creative ideas into impactful visual stories.</p>
+        <p>Use this computer to browse my experience and education, click the papers on the desk for my résumé sheets, watch project highlights on the TV to the right, or check the notepad for my portfolio and contact links.</p>
+      </article>
+      <article data-cmd="NOW" data-updated="2026">
+        <h3>What I'm up to</h3>
+        <p>Currently serving as Design &amp; Video Editing Lead at Assessoria Catalisa (since 02/2026), leading the visual design and video editing team with optimized workflows for concise, top-tier deliverables.</p>
+        <p>I direct and execute video post-production for over 25 distinct brands, mastering advanced motion graphics, sound design, and tailored visual styling.</p>
+      </article>
+      <article data-cmd="TIMELINE">
+        <h3>Work Experience</h3>
+        <ol>
+          <li data-when="02/2026–Now" data-tape="Catalisa"><b>Assessoria Catalisa · Design &amp; Video Editing Lead</b>
+            <p>Lead the visual design and video editing team with optimized workflows. Direct and execute video post-production for 25+ distinct brands (motion graphics, sound design, custom visual styling). Tools: CapCut, Canva, Affinity, Photoshop, Illustrator, and DaVinci Resolve.</p></li>
+          <li data-when="01/2025–03/2026" data-tape="Convita"><b>Convita (NGO) · Senior Graphic Designer</b>
+            <p>Led brand visual consistency across digital channels, print media, executive presentations, and institutional reports for investors and key donors. Produced and edited corporate videos for national awards and campaigns. Tools: Figma, Affinity, and DaVinci Resolve.</p></li>
+          <li data-when="12/2023–04/2025" data-tape="Orgânico"><b>Orgânico Solidário (NGO) · Design &amp; Marketing</b>
+            <p>Strategic design of Stories and Feed optimized for donor conversion: helped raise over R$ 5 million, enabling 620 tons of food distribution, empowering 110 agroecological producers, and impacting 85 communities. Edited high-impact Reels. Tools: Illustrator, Photoshop, and DaVinci Resolve.</p></li>
+          <li data-when="07/2023–03/2024" data-tape="Portfólio"><b>Let's Fly · Junior Graphic Designer</b>
+            <p>Conceptualized and developed print and digital assets (signage, packaging, labels, Reels, Stories, Feed) backed by data analytics, plus institutional performance and benchmarking presentations. Tools: Illustrator, Photoshop, and DaVinci Resolve.</p></li>
+          <li data-when="03/2022–06/2023"><b>desNegocio · Junior Podcast Manager</b>
+            <p>Managed podcast production, editing workflows, and content positioning.</p></li>
+          <li data-when="08/2020–09/2022"><b>Antera Gestão de Recursos · Jr. Marketing &amp; Comm. Strategist</b>
+            <p>Developed integrated communication planning and institutional marketing strategies.</p></li>
+        </ol>
+      </article>
+      <article data-cmd="EDUCATION">
+        <h3>Education</h3>
+        <ol>
+          <li data-when="08/2024–06/2026"><b>Associate Degree in Graphic Design (2nd Degree) · Universidade de Franca</b>
+            <p>Focused on visual systems, editorial design, typography, and brand identity.</p></li>
+          <li data-when="07/2024"><b>UX Design Specialization · Google - Coursera</b>
+            <p>Information architecture, user research, and conversion-focused prototyping.</p></li>
+          <li data-when="05/2023"><b>Postgraduate Degree in Marketing and Growth · Descomplica</b>
+            <p>Growth strategy, audience acquisition, and data-driven communication.</p></li>
+          <li data-when="05/2023"><b>MBA in Marketing and Branding · Descomplica</b>
+            <p>Brand management, creative positioning, and multi-touchpoint consistency.</p></li>
+          <li data-when="12/2020"><b>Bachelor's Degree in Advertising and Marketing · UniCarioca</b>
+            <p>Foundation in creative direction, strategic communication, and integrated campaigns.</p></li>
+        </ol>
+      </article>
+      <article data-cmd="SKILLS">
+        <h3>Skills &amp; Contact</h3>
+        <ol>
+          <li><b>Design</b>
+            <p>Illustrator, Photoshop, Figma, Adobe XD, Canva, and Affinity. Editorial design and high-converting marketing assets.</p></li>
+          <li><b>Video</b>
+            <p>CapCut, DaVinci Resolve, Premiere, and OBS Studio. Visual storytelling, motion graphics, and advanced video culling &amp; rough cutting.</p></li>
+          <li><b>Other</b>
+            <p>Microsoft Office, Information Architecture, Prototyping, Problem-Solving, and English.</p></li>
+          <li><b>Portfolio &amp; Contact</b>
+            <p>Visit matheusdesign.framer.website or click the notepad on the desk for my LinkedIn and Portfolio links.</p></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section id="papers" data-nav="Papers">
+    <h2>Papers</h2>
+    <div class="pp-docs">
+      <article class="pp-doc" data-l10n="cv-brief" lang="pt-BR" data-label="Destaques" data-slug="destaques" data-bind="fold">
+        <div class="pp-frame">
+          <div class="pp-page pp-news">
+            <div class="head">
+              <div class="ear">Rio de Janeiro<br>RJ · Brasil</div>
+              <div class="mast">Matheus Reis</div>
+              <div class="ear">Portfólio<br>Edição 2026</div>
+            </div>
+            <div class="dl"><span>Design &amp; Vídeo</span><span>matheusdesign.framer.website</span><span>@matheusoreis</span></div>
+            <div class="kicker">Perfil Profissional</div>
+            <div class="hl">Líder de Design &amp; Edição de Vídeo Especialista em Soluções Visuais</div>
+            <p class="deck">Unindo estratégia, branding criativo e audiovisual para gerar mais de R$ 5 milhões em doações e 900.000+ visualizações.</p>
+            <div class="grid">
+              <div class="main">
+                <div class="by">Matheus Reis · @matheusoreis · matheusdesign.framer.website</div>
+                <div class="story">
+                  <p class="dc">Líder de Design &amp; Edição de Vídeo, Especialista em Soluções Visuais e Branding Criativo com experiência comprovada no desenvolvimento de peças de alta conversão (impresso e digital), edição de vídeo e gestão de identidade visual.</p>
+                  <p>Na Assessoria Catalisa (02/2026 – presente), lidera o time de design e edição de vídeo com fluxos otimizados e coordena a pós-produção audiovisual de mais de 25 marcas distintas, combinando motion design, sound design e identidades visuais customizadas.</p>
+                  <p>Na Convita (01/2025 – 03/2026), atuou como Designer Gráfico Sênior, mantendo a integridade visual da marca em canais digitais, impressos, relatórios institucionais e apresentações estratégicas para investidores e doadores, além de vídeos para premiações nacionais.</p>
+                  <p>No Orgânico Solidário (12/2023 – 04/2025), estruturou ativos digitais de alta conversão (Stories, Feed e Reels) que contribuíram diretamente para a captação de mais de R$ 5 milhões, viabilizando 620 toneladas de alimentos, 110 produtores agroecológicos e 85 comunidades.</p>
+                </div>
+              </div>
+              <aside class="side">
+                <h4>Números-Chave</h4>
+                <div><h5>+R$ 5 milhões</h5>Captação de doações apoiada por estratégia visual para ONGs e projetos sociais.</div>
+                <div><h5>+900.000 views</h5>Alcance gerado com edições de vídeo, Reels e conteúdos institucionais.</div>
+                <div><h5>+25 marcas</h5>Pós-produção de vídeo, motion e sound design sob liderança criativa.</div>
+                <div class="wx">Portfólio<strong>Framer</strong>matheusdesign.framer.website</div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="pp-doc" data-l10n="cv-full" lang="pt-BR" data-label="Currículo PT" data-slug="curriculo-pt" data-bind="staple" data-tabs="1:y:Experiência|2:b:Formação">
+        <div class="pp-frame">
+          <div class="pp-page pp-conf">
+            <div class="arx">Currículo · Português (BR) · 2026</div>
+            <h3 class="t">Matheus Reis — Líder de Design &amp; Edição de Vídeo</h3>
+            <p class="au">Rio de Janeiro, RJ - Brasil · @matheusoreis · matheusdesign.framer.website</p>
+            <div class="cols">
+              <div class="abs"><h4>Resumo</h4><p>Líder de Design &amp; Edição de Vídeo, Especialista em Soluções Visuais e Branding Criativo com experiência em peças de alta conversão, edição de vídeo e gestão de identidade visual. +R$ 5M captados para ONGs e +900.000 visualizações em vídeo.</p></div>
+              <h4>1. Experiências</h4>
+              <p><b>Líder de Design &amp; Edição de Vídeo | Assessoria Catalisa</b> (02/2026 – presente). Liderança ativa do time de design e vídeo com fluxos otimizados. Pós-produção para +25 marcas com motion design, sound design e identidades customizadas. <i>CapCut, Canva, Affinity, Photoshop, Illustrator, DaVinci Resolve.</i></p>
+              <p><b>Designer Gráfico Sênior | Convita (ONG)</b> (01/2025 – 03/2026). Gestão da integridade visual de ponta a ponta, relatórios institucionais e apresentações para investidores e doadores. Produção e edição de vídeos institucionais e para premiações. <i>Figma, Affinity, DaVinci Resolve.</i></p>
+              <p><b>Design &amp; Marketing Pleno | Orgânico Solidário (ONG)</b> (12/2023 – 04/2025). Design estratégico de Stories e Feed para conversão de doações (+R$ 5M, 620t de alimentos, 110 produtores, 85 comunidades) e edição de Reels. <i>Illustrator, Photoshop, DaVinci Resolve.</i></p>
+              <p><b>Designer Gráfico Júnior | Let's Fly</b> (07/2023 – 03/2024). Materiais impressos e digitais (sinalizações, embalagens, rótulos, redes sociais) com inteligência de dados e apresentações de performance e benchmarking. <i>Illustrator, Photoshop, DaVinci Resolve.</i></p>
+              <p><b>Gestor de Podcast Júnior | desNegocio</b> (03/2022 – 06/2023).</p>
+              <p><b>Estrategista de Comunicação &amp; Marketing Jr. | Antera Gestão de Recursos</b> (08/2020 – 09/2022).</p>
+            </div>
+          </div>
+        </div>
+        <div class="pp-frame">
+          <div class="pp-page pp-conf">
+            <div class="arx">Currículo · Formação &amp; Habilidades · Página 2</div>
+            <div class="cols">
+              <h4>2. Formação Acadêmica</h4>
+              <p><b>Tecnólogo em Design Gráfico (2ª Graduação)</b><br>Universidade de Franca (08/2024 – 06/2026)</p>
+              <p><b>Especialização em UX Design</b><br>Google - Coursera (07/2024)</p>
+              <p><b>Pós-graduação em Marketing e Growth</b><br>Descomplica (05/2023)</p>
+              <p><b>MBA em Marketing e Branding</b><br>Descomplica (05/2023)</p>
+              <p><b>Bacharel em Publicidade e Propaganda</b><br>UniCarioca (12/2020)</p>
+              <h4>3. Habilidades</h4>
+              <p><b>Design:</b> Illustrator, Photoshop, Figma, Adobe XD, Canva e Affinity. Criação de design editorial e materiais de alta conversão.</p>
+              <p><b>Vídeo:</b> CapCut, DaVinci Resolve, Premiere e OBS Studio. Storytelling visual, motion graphics e decupagem qualificada.</p>
+              <p><b>Outros:</b> Microsoft Office, Arquitetura da informação, Prototipação, Resolução de problemas e Inglês.</p>
+              <h4>4. Portfólio</h4>
+              <p>Acesse cases visuais completos em <b>matheusdesign.framer.website</b>.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="pp-doc" data-l10n="cv-brief" lang="en" data-label="Highlights" data-slug="highlights" data-bind="fold">
+        <div class="pp-frame">
+          <div class="pp-page pp-news">
+            <div class="head">
+              <div class="ear">Rio de Janeiro<br>RJ · Brazil</div>
+              <div class="mast">Matheus Reis</div>
+              <div class="ear">Portfolio<br>2026 Edition</div>
+            </div>
+            <div class="dl"><span>Design &amp; Video</span><span>matheusdesign.framer.website</span><span>@matheusoreis</span></div>
+            <div class="kicker">Profile</div>
+            <div class="hl">Design &amp; Video Editing Lead Specializing in Visual Solutions</div>
+            <p class="deck">Combining strategy, creative branding, and video storytelling to help raise R$ 5M+ in donations and drive 900,000+ views.</p>
+            <div class="grid">
+              <div class="main">
+                <div class="by">Matheus Reis · @matheusoreis · matheusdesign.framer.website</div>
+                <div class="story">
+                  <p class="dc">Design &amp; Video Editing Lead specializing in Visual Solutions and Creative Branding, with a proven track record in high-converting assets (print and digital), video editing, and visual identity management.</p>
+                  <p>At Assessoria Catalisa (02/2026 – Current), leads the visual design and video editing team with optimized workflows and directs video post-production for over 25 distinct brands, mastering advanced motion graphics, sound design, and tailored visual styling.</p>
+                  <p>At Convita (01/2025 – 03/2026), served as Senior Graphic Designer maintaining brand consistency across all touchpoints, crafting investor pitch decks and institutional reports, and producing corporate videos for national awards across Brazil.</p>
+                  <p>At Orgânico Solidário (12/2023 – 04/2025), designed donor-conversion digital assets (Stories, Feed, Reels) that directly supported raising over R$ 5 million, distributing 620 tons of food, empowering 110 agroecological producers, and impacting 85 communities.</p>
+                </div>
+              </div>
+              <aside class="side">
+                <h4>Key Numbers</h4>
+                <div><h5>R$ 5M+ Raised</h5>Donations supported through strategic visual design for NGOs and social projects.</div>
+                <div><h5>900,000+ Views</h5>Audience reach generated through video editing, Reels, and campaigns.</div>
+                <div><h5>25+ Brands</h5>Video post-production, motion graphics, and sound design under creative leadership.</div>
+                <div class="wx">Portfolio<strong>Framer</strong>matheusdesign.framer.website</div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="pp-doc" data-l10n="cv-full" lang="en" data-label="Résumé EN" data-slug="resume-en" data-bind="staple" data-tabs="1:y:Experience|2:b:Education">
+        <div class="pp-frame">
+          <div class="pp-page pp-conf">
+            <div class="arx">Résumé · English · 2026</div>
+            <h3 class="t">Matheus Reis — Design &amp; Video Editing Lead</h3>
+            <p class="au">Rio de Janeiro, RJ - Brazil · @matheusoreis · matheusdesign.framer.website</p>
+            <div class="cols">
+              <div class="abs"><h4>Summary</h4><p>Design &amp; Video Editing Lead specializing in Visual Solutions and Creative Branding, with a proven track record in high-converting assets, video editing, and visual identity management. R$ 5M+ raised for NGOs and 900,000+ video views.</p></div>
+              <h4>1. Work Experience</h4>
+              <p><b>Design &amp; Video Editing Lead | Assessoria Catalisa</b> (02/2026 – Current). Lead visual design and video editing team with optimized workflows. Direct and execute video post-production for 25+ distinct brands (motion graphics, sound design, custom styling). <i>CapCut, Canva, Affinity, Photoshop, Illustrator, DaVinci Resolve.</i></p>
+              <p><b>Senior Graphic Designer | Convita (NGO)</b> (01/2025 – 03/2026). Led brand visual consistency across digital, print, corporate presentations, and institutional reports for investors and donors. Produced corporate videos for national awards. <i>Figma, Affinity, DaVinci Resolve.</i></p>
+              <p><b>Design &amp; Marketing | Orgânico Solidário (NGO)</b> (12/2023 – 04/2025). Strategic design of Stories and Feed for donor conversion (R$ 5M+ raised, 620 tons of food, 110 producers, 85 communities) and Reels editing. <i>Illustrator, Photoshop, DaVinci Resolve.</i></p>
+              <p><b>Junior Graphic Designer | Let's Fly</b> (07/2023 – 03/2024). Print and digital assets (signage, packaging, labels, social media) leveraging data analytics, plus institutional performance and benchmarking presentations. <i>Illustrator, Photoshop, DaVinci Resolve.</i></p>
+              <p><b>Junior Podcast Manager | desNegocio</b> (03/2022 – 06/2023).</p>
+              <p><b>Junior Marketing &amp; Communication Strategist | Antera Gestão de Recursos</b> (08/2020 – 09/2022).</p>
+            </div>
+          </div>
+        </div>
+        <div class="pp-frame">
+          <div class="pp-page pp-conf">
+            <div class="arx">Résumé · Education &amp; Skills · Page 2</div>
+            <div class="cols">
+              <h4>2. Education</h4>
+              <p><b>Associate Degree in Graphic Design (2nd Degree)</b><br>Universidade de Franca (08/2024 – 06/2026)</p>
+              <p><b>UX Design Specialization</b><br>Google - Coursera (07/2024)</p>
+              <p><b>Postgraduate Degree in Marketing and Growth</b><br>Descomplica (05/2023)</p>
+              <p><b>MBA in Marketing and Branding</b><br>Descomplica (05/2023)</p>
+              <p><b>Bachelor's Degree in Advertising and Marketing</b><br>UniCarioca (12/2020)</p>
+              <h4>3. Skills</h4>
+              <p><b>Design:</b> Illustrator, Photoshop, Figma, Adobe XD, Canva, and Affinity. Creation of editorial design and high-converting marketing assets.</p>
+              <p><b>Video:</b> CapCut, DaVinci Resolve, Premiere, and OBS Studio. Visual storytelling, motion graphics, and advanced video culling &amp; rough cutting.</p>
+              <p><b>Other:</b> Microsoft Office, Information Architecture, Prototyping, Problem-Solving, and English.</p>
+              <h4>4. Portfolio</h4>
+              <p>Explore complete case studies at <b>matheusdesign.framer.website</b>.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="work" data-nav="Work">
+    <h2>Work</h2>
+    <!--
+      每个 li 是一盘录像带：data-tape 选画面效果（bars / synth / bounce / rain），data-color 是纸盒书脊和电视灯的颜色。
+      data-tape="show" 是一档按章节放的小节目：data-show 指向节目单（assets/tapes/<名字>/show.json，写法见 js/tapes/show.js），
+      电视下面显示每一章的字幕，↑↓ 或点电视换章节。节目放完一遍，电视自动换下一盘，打开网站以后几盘轮流放。
+      a 的文字 = 带子的名字（印在纸盒的书脊和封面上；电脑屏幕菜单里 data-tape 的词按这个名字找带子）。
+      没有链接就不写 href。p 是一两句简介（第一句写身份或出处）。桌上的架子放得下 4 盘。
+      下面四盘都是样例：第一盘 Unfog 是一个虚构的示例项目，配了完整的旁白（assets/tapes/sample/unfog/show.json）；
+      后面三盘共用 assets/tapes/sample/show.json 这份占位节目单，字幕讲每一项写什么。换成自己的项目时每盘写一份。
+    -->
+    <ol class="tapes">
+      <li data-tape="show" data-show="assets/tapes/matheus/catalisa.json" data-color="#e8b04a">
+        <a href="https://matheusdesign.framer.website">Assessoria Catalisa</a> <span class="years">2026</span>
+        <p>Design &amp; Video Editing Lead — pós-produção de vídeo, motion design e direção visual para mais de 25 marcas distintas.</p>
+      </li>
+      <li data-tape="show" data-show="assets/tapes/matheus/organico.json" data-color="#59c27a">
+        <a href="https://matheusdesign.framer.website">Orgânico Solidário</a> <span class="years">2023–2025</span>
+        <p>Design &amp; Marketing — estratégia visual que apoiou a captação de R$ 5M+, 620 toneladas de alimentos e 85 comunidades.</p>
+      </li>
+      <li data-tape="show" data-show="assets/tapes/matheus/convita.json" data-color="#4fa3e0">
+        <a href="https://matheusdesign.framer.website">Convita (ONG)</a> <span class="years">2025–2026</span>
+        <p>Senior Graphic Designer — identidade visual de ponta a ponta, relatórios institucionais, pitch decks e vídeos para premiações.</p>
+      </li>
+      <li data-tape="show" data-show="assets/tapes/matheus/portfolio.json" data-color="#e0577a">
+        <a href="https://matheusdesign.framer.website">Portfólio Framer</a> <span class="years">2020–2026</span>
+        <p>Mais de 900.000 visualizações em edições de vídeo, embalagens, design editorial e branding. Veja todos os cases em matheusdesign.framer.website.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="shelf" data-nav="Books">
+    <h2>Books</h2>
+    <!--
+      读过的书（下面是样例，按划线多少排）。3D 版里每个 li 是书架上的一本真书：点它会抽出来、翻开，左页是这本书的标志句，右页是划线。
+        data-size     书的宽 × 高 × 厚（毫米），烘焙脚本按这个尺寸建模（改了要重新烘焙房间）；套装按一本合订本的厚度算
+        data-kind     hard = 精装（封板比书芯大一圈），soft = 平装
+        data-color    书脊 / 封面的主色（有真实封面时网页会直接从封面取色）；data-ink 字的颜色
+        data-style    没有真实封面时自动画的封面样式：literary（素净文学）/ modern（粗体现代）/ sea（插画海岛）
+        真实封面    不写在这里：图片和 covers.json（书名 → 文件名）放在 assets/books/covers/，这个文件夹不进 Git，
+                      只在本地和你自己的网站上用（js/main.js 加载时按书名补上 data-cover）；没有就用 data-style 自动画的封面
+        data-read     读完的月份（英文写，"Feb 2026"；只记得读完了没记时间就写 "done"）；还没读完的写 data-progress（读到百分之几）
+        data-publisher / data-marks  出版社、划线一共多少条：划线少的书，翻开后右页下面印一张阅读卡（可以不写）
+      blockquote.key 是左页单独印的那一句（这本书最有名、最能代表它的话），其余的 blockquote 是划线：翻开后从右页往后排，一页放不下就翻页（每本最多放 24 条）。
+    -->
+    <ul class="books">
+      <li data-size="150x220x55" data-kind="soft" data-color="#b09b5d" data-style="modern" data-publisher="Sample Press" data-marks="6" data-read="Feb 2026">
+        <a href="https://example.com/book-01">Book Title 01</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>Highlights start on the right page, one paragraph each.</blockquote>
+        <blockquote>When a page is full they run on to the next: click the right page to turn forward, the left page to go back, or use ← →.</blockquote>
+        <blockquote>Each book holds up to 24 highlights.</blockquote>
+        <blockquote>data-read is when you finished it; for a book you are still reading, data-progress says how far in you are.</blockquote>
+        <blockquote>A book with few highlights gets a reading card under them: publisher, number of highlights, reading status.</blockquote>
+        <blockquote>Real covers go in assets/books/covers/ (kept out of Git); without one, a cover is drawn in the data-style.</blockquote></li>
+      <li data-size="148x210x24" data-kind="hard" data-color="#f4f4f3" data-style="modern" data-publisher="Sample Press" data-marks="2" data-read="Mar 2026">
+        <a href="https://example.com/book-02">Book Title 02</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="165x235x34" data-kind="soft" data-color="#302a23" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="56">
+        <a href="https://example.com/book-03">Book Title 03</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="145x210x32" data-kind="hard" data-color="#5f656d" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="May 2026">
+        <a href="https://example.com/book-04">Book Title 04</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="150x220x22" data-kind="hard" data-color="#656060" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Jun 2026">
+        <a href="https://example.com/book-05">Book Title 05</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x184x12" data-kind="soft" data-color="#d2cdcc" data-style="literary" data-publisher="Sample Press" data-marks="2" data-progress="17">
+        <a href="https://example.com/book-06">Book Title 06</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="170x240x42" data-kind="hard" data-color="#aeaeb0" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Aug 2026">
+        <a href="https://example.com/book-07">Book Title 07</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="155x230x50" data-kind="soft" data-color="#5a1f1b" data-ink="#e8d9b0" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="Sep 2026">
+        <a href="https://example.com/book-08">Book Title 08</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="150x220x18" data-kind="soft" data-color="#d1c4b9" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="68">
+        <a href="https://example.com/book-09">Book Title 09</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x190x16" data-kind="soft" data-color="#8d2521" data-style="literary" data-publisher="Sample Press" data-marks="2" data-read="Nov 2026">
+        <a href="https://example.com/book-10">Book Title 10</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="170x230x16" data-kind="soft" data-color="#e8eaf1" data-style="sea" data-publisher="Sample Press" data-marks="0" data-read="Dec 2026">
+        <a href="https://example.com/book-11">Book Title 11</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x190x18" data-kind="soft" data-color="#9c5869" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="29">
+        <a href="https://example.com/book-12">Book Title 12</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="148x210x18" data-kind="hard" data-color="#f6f4f0" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Feb 2026">
+        <a href="https://example.com/book-13">Book Title 13</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x184x8" data-kind="soft" data-color="#e23a32" data-style="modern" data-publisher="Sample Press" data-marks="2" data-read="Mar 2026">
+        <a href="https://example.com/book-14">Book Title 14</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="145x210x18" data-kind="soft" data-color="#6a7174" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="80">
+        <a href="https://example.com/book-15">Book Title 15</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="150x210x13" data-kind="soft" data-color="#d8cac3" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="May 2026">
+        <a href="https://example.com/book-16">Book Title 16</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="155x230x32" data-kind="soft" data-color="#85afca" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="Jun 2026">
+        <a href="https://example.com/book-17">Book Title 17</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x190x14" data-kind="hard" data-color="#b08545" data-style="literary" data-publisher="Sample Press" data-marks="2" data-progress="41">
+        <a href="https://example.com/book-18">Book Title 18</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="150x220x26" data-kind="soft" data-color="#b11924" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Aug 2026">
+        <a href="https://example.com/book-19">Book Title 19</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="165x235x26" data-kind="soft" data-color="#9dc4c9" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Sep 2026">
+        <a href="https://example.com/book-20">Book Title 20</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="128x182x16" data-kind="soft" data-color="#8bc2e1" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="92">
+        <a href="https://example.com/book-21">Book Title 21</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="150x220x26" data-kind="soft" data-color="#dfc8ca" data-style="modern" data-publisher="Sample Press" data-marks="2" data-read="Nov 2026">
+        <a href="https://example.com/book-22">Book Title 22</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="150x220x16" data-kind="soft" data-color="#664f45" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Dec 2026">
+        <a href="https://example.com/book-23">Book Title 23</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="148x210x20" data-kind="soft" data-color="#f6f4f0" data-style="modern" data-publisher="Sample Press" data-marks="0" data-progress="53">
+        <a href="https://example.com/book-24">Book Title 24</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="160x230x48" data-kind="hard" data-color="#d56105" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="Feb 2026">
+        <a href="https://example.com/book-25">Book Title 25</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x184x11" data-kind="hard" data-color="#ddddd8" data-style="literary" data-publisher="Sample Press" data-marks="2" data-read="Mar 2026">
+        <a href="https://example.com/book-26">Book Title 26</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="140x203x24" data-kind="soft" data-color="#f6f4f3" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="14">
+        <a href="https://example.com/book-27">Book Title 27</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="170x240x34" data-kind="hard" data-color="#afa59a" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="May 2026">
+        <a href="https://example.com/book-28">Book Title 28</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="130x184x10" data-kind="soft" data-color="#ad8f2e" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="Jun 2026">
+        <a href="https://example.com/book-29">Book Title 29</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="155x230x48" data-kind="hard" data-color="#5c5d68" data-style="literary" data-publisher="Sample Press" data-marks="2" data-progress="65">
+        <a href="https://example.com/book-30">Book Title 30</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="150x220x20" data-kind="hard" data-color="#cfd7ba" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Aug 2026">
+        <a href="https://example.com/book-31">Book Title 31</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="155x230x34" data-kind="soft" data-color="#38436d" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="Sep 2026">
+        <a href="https://example.com/book-32">Book Title 32</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="140x210x22" data-kind="soft" data-color="#274264" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="26">
+        <a href="https://example.com/book-33">Book Title 33</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="150x220x48" data-kind="hard" data-color="#efe0a4" data-style="literary" data-publisher="Sample Press" data-marks="2" data-read="Nov 2026">
+        <a href="https://example.com/book-34">Book Title 34</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="145x210x36" data-kind="soft" data-color="#506e73" data-style="literary" data-publisher="Sample Press" data-marks="0" data-read="Dec 2026">
+        <a href="https://example.com/book-35">Book Title 35</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="150x220x40" data-kind="hard" data-color="#d6c15f" data-style="literary" data-publisher="Sample Press" data-marks="0" data-progress="77">
+        <a href="https://example.com/book-36">Book Title 36</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="145x210x45" data-kind="soft" data-color="#262930" data-style="modern" data-publisher="Sample Press" data-marks="0" data-read="Feb 2026">
+        <a href="https://example.com/book-37">Book Title 37</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+      <li data-size="145x210x20" data-kind="soft" data-color="#e4d8ba" data-style="literary" data-publisher="Sample Press" data-marks="2" data-read="Mar 2026">
+        <a href="https://example.com/book-38">Book Title 38</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote>
+        <blockquote>A highlight goes here.</blockquote>
+        <blockquote>And another one.</blockquote></li>
+      <li data-size="128x182x45" data-kind="soft" data-color="#d4cfd1" data-style="modern" data-publisher="Sample Press" data-marks="0" data-progress="38">
+        <a href="https://example.com/book-39">Book Title 39</a> <span class="by">Author Name</span>
+        <blockquote class="key">The one line that stands for this book, printed alone on the left page.</blockquote></li>
+    </ul>
+  </section>
+
+  <section id="photos" data-nav="Photos">
+    <h2>Photos</h2>
+    <!--
+      3D 版里钉在挂钟下面的软木板上：点软木板，镜头凑近，照片散着钉在板上（错落两排、角卷起来），可以拖着换位置。
+      照片先用 blender/age_photos.py 做旧：原图放 photos-src/，跑完得到 assets/photos/名字.webp 和 名字.board.webp，
+      还有一份 assets/photos/photos.json（照片列表）；有这份列表，3D 版就钉这些照片。这两个文件夹都不进 Git。
+      下面是公开样片：九张东京照片，来源和许可见 assets/photos-sample/SOURCES.txt。p 是一行说明，可以不写。
+      img 的 width / height 写图片的像素尺寸：图还没下完时先按这个比例占好位置，点导航跳到后面几节才不会跳偏。
+    -->
+    <ul class="photos">
+      <li><img src="assets/photos-sample/record-shop.webp" alt="Faded lettering above a secondhand record shop in Tokyo." width="1600" height="1180" loading="lazy"></li>
+      <li><img src="assets/photos-sample/cherry-stream.webp" alt="Cherry trees in bloom over a narrow Tokyo stream." width="1600" height="1181" loading="lazy"></li>
+      <li><img src="assets/photos-sample/night-train.webp" alt="A passing train leaves a streak of light across a Tokyo railway bridge." width="1600" height="1181" loading="lazy"></li>
+      <li><img src="assets/photos-sample/asakusa-lanterns.webp" alt="Red paper lanterns above a street in Asakusa." width="1600" height="1026" loading="lazy"></li>
+      <li><img src="assets/photos-sample/setagaya-tram.webp" alt="The green front of an old Setagaya Line train." width="1600" height="1304" loading="lazy"></li>
+      <li><img src="assets/photos-sample/tokyo-station.webp" alt="The Marunouchi facade of Tokyo Station lit up at dusk." width="1600" height="1181" loading="lazy"></li>
+      <li><img src="assets/photos-sample/shibuya-stairs.webp" alt="Stairs cross between pedestrian walkways in Shibuya." width="1600" height="1304" loading="lazy"></li>
+      <li><img src="assets/photos-sample/shinjuku-garden.webp" alt="A pine and stone lantern beside a pond in Shinjuku Gyoen." width="1600" height="1026" loading="lazy"></li>
+      <li><img src="assets/photos-sample/river-skytree.webp" alt="A boat on the river in front of Tokyo Skytree." width="1600" height="1304" loading="lazy"></li>
+    </ul>
+  </section>
+
+  <section id="messages">
+    <h2>Messages</h2>
+    <!--
+      别人对你的评价，写成答录机里的留言。3D 版里是桌子左头电话旁边的答录机：MESSAGES 键旁边的小红灯：有没听过的留言就闪，几条闪几下；
+      点它就一条条放出来（屏幕下方像字幕一样出字，js/answering.js），镜头不动。纯文字版就是下面这张列表。
+      一个 li 是一条留言：
+        data-when      答录机报的时间（"Tuesday, 9:14 PM"），可以不写
+        data-audio     留言的录音（mp3，路径相对 index.html），可以不写；不写就只出字，底下垫一点磁带底噪
+        blockquote     对方说的话，口语一点，像在电话里留言
+        p.from         谁说的：b 里写名字，后面写身份
+      真实的留言也可以写在 assets/messages/messages.html（几个 li，这个文件夹不进 Git），个人模式加载时整份换进下面的列表。
+      一条都不写：红灯不亮，点它只"嘀"一声。
+    -->
+    <ol class="messages" data-l10n="messages" lang="pt-BR">
+      <li data-when="Terça, 19h15"><blockquote>Olá! Bem-vindo ao meu estúdio 3D. Aqui você encontra meu currículo completo no computador, meus principais cases nas fitas da TV e meu portfólio atualizado no bloco de notas.</blockquote>
+        <p class="from"><b>Matheus Reis</b>, Líder de Design &amp; Edição de Vídeo</p></li>
+      <li data-when="Quinta, 14h40"><blockquote>Unindo estratégia e comunicação visual, já ajudei a captar mais de R$ 5 milhões em doações para ONGs e alcancei mais de 900.000 visualizações com edições de vídeo.</blockquote>
+        <p class="from"><b>Destaques de Impacto</b>, Rio de Janeiro, RJ</p></li>
+    </ol>
+    <ol class="messages" data-l10n="messages" lang="en">
+      <li data-when="Tuesday, 7:15 PM"><blockquote>Hi! Welcome to my 3D studio. You can explore my full résumé on the computer, watch key highlights on the TV tapes, and find my portfolio links on the desk notepad.</blockquote>
+        <p class="from"><b>Matheus Reis</b>, Design &amp; Video Editing Lead</p></li>
+      <li data-when="Thursday, 2:40 PM"><blockquote>Driven by strategy and visual storytelling, I have helped raise over R$ 5 million in donations for NGOs and generated over 900,000 views through video editing.</blockquote>
+        <p class="from"><b>Impact Highlights</b>, Rio de Janeiro, Brazil</p></li>
+    </ol>
+    <!--
+      电话留言：访客在 3D 版里点桌上的转盘电话写一段话，发到你的邮箱（js/phone.js）。action 填表单服务给的地址：
+      比如在 formspree.io 建一个表单，把它给的 https://formspree.io/f/xxxxxxxx 填进来，它会把每条提交转成邮件发给你。
+      现在填的 https://formspree.io/f/your-form-id 是示例：电话照样能拿起来写，按回车时什么都不发，告诉访客这是演示（纯文字版不显示这张表）。
+      action 留空：电话就是联系方式，点它打开 Contact。
+      用这个模板做自己的网站时，记得换成你自己的地址，不然留言会发到别人的邮箱。
+      _gotcha 是给机器人的陷阱栏（人看不见、不会填）；表单服务要一个隐藏的 key 的话，照样加 <input type="hidden" name=… value=…>。
+    -->
+    <div id="leave-message">
+      <form class="leave-message" action="https://formspree.io/f/your-form-id" method="POST">
+        <p data-i18n="form.title">Leave a message</p>
+        <textarea name="message" rows="3" maxlength="1200" required aria-label="Your message" data-i18n-attr="aria-label:form.message"></textarea>
+        <input name="from" maxlength="160" placeholder="Your name, and how to reach you (optional)" aria-label="Your name, and how to reach you" data-i18n-attr="placeholder:form.fromPlaceholder;aria-label:form.from">
+        <input class="lm-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" data-i18n="form.send">Send</button>
+      </form>
+      <p class="message-line-note" data-i18n-html="form.note">This template has no connected inbox. <a href="?room=1#phone">Try the desk phone demo</a></p>
+    </div>
+  </section>
+
+  <section id="online" data-nav="Contact">
+    <h2>Contact</h2>
+    <!--
+      下面是样例。真实的邮箱、电话也可以写在 assets/resume/contact.html（几个 li，这个文件夹不进 Git），
+      js/main.js 加载时有这个文件就整份换进下面的列表；纯文字版和 3D 版（记事本、联系面板）看到的是同一份。
+    -->
+    <ul class="links" data-l10n="links" lang="pt-BR">
+      <li><a href="https://matheusdesign.framer.website">Portfólio</a> <span>matheusdesign.framer.website</span></li>
+      <li><a href="https://www.linkedin.com/in/matheusoreis/">LinkedIn</a> <span>@matheusoreis</span></li>
+      <li><a href="https://matheusdesign.framer.website">Localização</a> <span>Rio de Janeiro, RJ - Brasil</span></li>
+      <li><a href="?plain=1#leave-message">Deixar recado</a> <span>Telefone na mesa</span></li>
+    </ul>
+    <ul class="links" data-l10n="links" lang="en">
+      <li><a href="https://matheusdesign.framer.website">Portfolio</a> <span>matheusdesign.framer.website</span></li>
+      <li><a href="https://www.linkedin.com/in/matheusoreis/">LinkedIn</a> <span>@matheusoreis</span></li>
+      <li><a href="https://matheusdesign.framer.website">Location</a> <span>Rio de Janeiro, RJ - Brazil</span></li>
+      <li><a href="?plain=1#leave-message">Leave a message</a> <span>Desk phone</span></li>
+    </ul>
+  </section>
+
+  <section id="credits">
+    <h2>Credits</h2>
+    <!-- 下面的列表由 node scripts/credits_html.mjs 生成（来自 assets/vendor/credits.json），别手改 -->
+    <p class="intro" data-i18n-html="credits.intro1">The models in the desk room come from Sketchfab and Poly Haven and are used under their own licences; each entry lists the author, the original, the licence and how it was changed. The walls, desk and the remaining small objects are built with Blender scripts, and the wall almanac uses <a href="https://polyhaven.com/a/wood_table_001">Wood Table 001</a> from Poly Haven (CC0) with the <a href="assets/activity/octicons-license.txt">GitHub Octicon</a> (MIT). The rainy night outside the window is the real neighbourhood around Tokyo Tower: buildings and terrain from MLIT's PLATEAU 3D city model, streets, shops and trees from OpenStreetMap, distant facades cut from CC0 night photos; Tokyo Tower itself, the street furniture and the shop fronts are modelled by script. The 3D runs on <a href="https://threejs.org/">three.js</a> (MIT). Fonts: Cinzel, EB Garamond, Playfair Display, UnifrakturMaguntia and Caveat (SIL Open Font License).</p>
+    <p class="intro" data-i18n-html="credits.intro2">The template features nine <a href="assets/photos-sample/SOURCES.txt">CC0 photographs of Tokyo</a> and six <a href="assets/posters-sample/SOURCES.txt">public-domain scientific prints</a>.</p>
+    <!-- credits:begin -->
+    <ul class="credit-list">
+      <li><a href="https://sketchfab.com/3d-models/persian-rug-fe13eecfc9b8405dab1fe76c5dd28a4c">Persian Rug</a> <span class="by">Nicholas Record · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/window-7c34cb1c99544017a03119b566718399">Window</a> <span class="by">JeanLescano · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/snake-plant-scan-lowpoly-6f136e24e4184f758aeb8ef376099e2a">Snake plant scan LOWPOLY</a> <span class="by">sixonetwo · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/old-pc-5aa0b296714b4347ac796c0774653cf4">Old PC</a> <span class="by">LiliumLetifer · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/sony-walkman-6fcd4ae9f82844219ec465b49d4b69e0">Sony Walkman</a> <span class="by">julius.j.bib · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/cassette-tape-fita-cassete-48ba5a6d926b490c99ff5cd6b6a02530">Cassette tape (Fita cassete)</a> <span class="by">Anderson Ferreira · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/vhs-15ff40eeb9a14a67abf76e2791527a19">VHS</a> <span class="by">Ilgis (Dolgov) Fatykhov · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/coffee-mug-school-project-5f5ccee1514c440887c072fae8e0d699">Coffee Mug (School Project)</a> <span class="by">Ole Gunnar Isager · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/wooden-perpetual-desk-calendar-8950bc735feb4e7e9a1260de2621ccd0">Wooden Perpetual Desk Calendar</a> <span class="by">3DLover89 · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/western-electric-500-vintage-rotary-telephone-4425a0d9629c420788cf6b0d072f4564">Western Electric 500 Vintage Rotary Telephone</a> <span class="by">Skyice · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/answering-machine-de06095a3b4d46f09b218cdb51b51a0f">Answering machine</a> <span class="by">aefj1032 · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/retro-crt-tv-6bc462b233ce4c78904dfcadf5123e29">Retro CRT TV</a> <span class="by">meipal · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/wooden-bookcase-e7ad8f190f1a4b15ad63572dd8dcf335">Wooden bookcase</a> <span class="by">stanislau.see · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/elegan-old-book-pack-4cc9ecf0531b463dada8262851ca87f8">Elegan old book pack</a> <span class="by">3D_for_everyone · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/retro-camera-ac8af9a9330346d2a1b1436476bd9010">Retro Camera</a> <span class="by">Tom Seddon · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/cassette-tapes-820777808625494581401700ccc3e7f7">Cassette tapes</a> <span class="by">FEDDYFAZBARE · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/monstera-deliciosa-potted-mid-century-plant-1ab9bf841df04c07b1819be596327629">Monstera Deliciosa Potted Mid-Century plant</a> <span class="by">Giora · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/easel-easel-with-painting-449501e5ac704151b2f913649617dc7c">Easel | Мольберт | Easel with painting</a> <span class="by">Every_3D · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/yamaha-tt-300-record-player-3577a2a1a0c24218bd5d768beccf218e">Yamaha TT-300 Record Player</a> <span class="by">AleixoAlonso · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/free-pothos-potted-plant-money-plant-e9832f38484f4f85b3f9081b51fa3799">[FREE] Pothos Potted Plant - Money Plant</a> <span class="by">AllQuad · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/cork-board-9534ee2ad4344ea6b02b95b61bd4a913">Cork Board</a> <span class="by">rickmaolly · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <span class="by">OpenStreetMap contributors</span> <a class="lic" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+        <p>Map data © OpenStreetMap contributors. Used to place the buildings outside the window (beyond Minato City), the roads, street lights, trees, cafés and izakaya, and rendered into the night view.</p></li>
+      <li><a href="https://www.geospatial.jp/ckan/dataset/plateau-13103-minato-ku-2023">3D City Model (Project PLATEAU), Minato City, FY2023</a> <span class="by">Ministry of Land, Infrastructure, Transport and Tourism (MLIT), Japan · Project PLATEAU</span> <a class="lic" href="https://www.mlit.go.jp/plateau/site-policy/">Gov. of Japan Standard Terms of Use 2.0</a>
+        <p>Source: MLIT 3D City Model (Project PLATEAU), Minato City (FY2023). Modified: buildings (LOD2 roof shapes, heights, uses, storeys) and terrain converted, relit as a rainy night and rendered into the view outside the window.</p></li>
+      <li><a href="https://polyhaven.com/a/potted_plant_04">Potted Plant 04</a> <span class="by">James Ray Cock · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://www.innerscene.com/tools/library/3d-parts/curtain-pair-open-original-interior-furnishing-8c8dbd3d">Curtain pair open - Original Interior Furnishing</a> <span class="by">Innerscene · Innerscene 3D Parts Library</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Right panel fitted to the existing brass rod, gathered at the tieback and retextured with grey-olive linen.</p></li>
+      <li><a href="https://polyhaven.com/a/desk_lamp_arm_01">Desk Lamp Arm 01</a> <span class="by">Kuutti Siitonen, Yann Kervran · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/fancy_picture_frame_02">Fancy Picture Frame 02</a> <span class="by">Rob Tuytel, Rico Cilliers · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/hanging_picture_frame_02">Hanging Picture Frame 02</a> <span class="by">James Ray Cock · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/hessian_380">Hessian 380</a> <span class="by">colormass, Rico Cilliers · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/rough_linen">Rough Linen</a> <span class="by">colormass, Rico Cilliers · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Roppongi_at_night_seen_from_Shibuya_Stream.jpg">Roppongi at night seen from Shibuya Stream</a> <span class="by">Syced · Wikimedia Commons</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Cut into facade swatches (blender/window_atlas.py) and used as window textures on distant buildings.</p></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:January_2024,_Azabudai_Hills_seen_from_Roppongi_Hills_4.jpg">January 2024, Azabudai Hills seen from Roppongi Hills 4</a> <span class="by">Syced · Wikimedia Commons</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Cut into facade swatches (blender/window_atlas.py) and used as window textures on distant buildings.</p></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:September_2024_Roppongi_at_night_from_Shibuya_Stream.jpg">September 2024 Roppongi at night from Shibuya Stream</a> <span class="by">Syced · Wikimedia Commons</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Cut into facade swatches (blender/window_atlas.py) and used as window textures on distant buildings.</p></li>
+      <li><a href="https://github.com/notofonts/noto-cjk">Noto Sans CJK</a> <span class="by">Google, Adobe · Google Fonts / Adobe</span> <a class="lic" href="https://openfontlicense.org/open-font-license-official-text/">SIL OFL 1.1</a>
+        <p>The copy bundled with Blender, used to letter the shop signs outside the window (blender/sign_atlas.py); the font itself is not redistributed.</p></li>
+    </ul>
+    <!-- credits:end -->
+    <p class="intro" data-i18n-html="credits.intro3">For the optional Street lights view, SceneCV used aerial imagery and map data from the <a href="https://maps.gsi.go.jp/development/ichiran.html">Geospatial Information Authority of Japan</a> to place tree cover, trace distant roads and shape building footprints. The <a href="https://www.kensetsu.metro.tokyo.lg.jp/documents/d/kensetsu/080326kbetsumpshiba">Tokyo Metropolitan Government’s Shiba Park plan</a> guided the park layout. Brightness from <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA’s 2016 VIIRS night lights</a>, accessed through GIBS, guided the distant glow. SceneCV estimated the building heights and designed the lighting.</p>
+    <p class="intro" data-i18n-html="credits.intro4">The full record is in <a href="assets/vendor/credits.json">credits.json</a>.</p>
+  </section>
+</main>
+
+<!-- 开场画面（js/boot.js）：开场镜头的静帧（压暗、虚化）+ 旧电脑样式的下载进度，第一帧画好以后淡出 -->
+<div id="boot" class="boot" role="status">
+  <div class="boot-still"></div>
+  <div class="boot-term">
+    <p class="boot-head"><span>SCENECV · LOADING THE ROOM</span><a href="?plain=1">text version</a></p>
+    <div class="boot-rows" aria-hidden="true">
+      <p data-row="model"><b>room.glb</b><span><i></i></span><em>…</em></p>
+      <p data-row="light"><b>lightmaps</b><span><i></i></span><em>…</em></p>
+      <p data-row="view"><b>city view</b><span><i></i></span><em>…</em></p>
+      <p data-row="total"><b>total</b><span><i></i></span><em>0%</em></p>
+    </div>
+    <p class="boot-log">&gt; <span>connecting</span><i aria-hidden="true"></i></p>
+  </div>
+</div>
+
+<div id="room" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="hint" class="hint" aria-hidden="true"></div>
+  <button id="back" class="back" type="button" hidden>← Back</button>
+  <aside id="panel" class="panel" hidden></aside>
+  <div id="help" class="help">
+    <div id="window-compare" class="window-compare" hidden>
+      <div role="group" aria-label="Window lighting" data-i18n-attr="aria-label:wc.group" hidden>
+        <button type="button" data-window="original" aria-pressed="true" data-i18n="wc.original">Original</button>
+        <button type="button" data-window="street" aria-pressed="false" data-i18n="wc.street">Street lights A</button>
+      </div>
+      <span role="status" data-i18n="wc.loading">Loading street lights…</span>
+    </div>
+    <span id="desk-help"><span class="if-mouse" data-i18n="help.click">Click things to explore</span><span class="if-touch" data-i18n="help.tap">Tap things to explore</span> · <a id="window-link" href="#window" data-i18n="help.window">Look out the window</a> · <a href="?plain=1" data-i18n="help.text">Text version</a></span>
+    <span id="window-help" hidden data-i18n="help.drag">Drag to look around</span>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
